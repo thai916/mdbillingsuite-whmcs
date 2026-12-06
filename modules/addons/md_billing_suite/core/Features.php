@@ -123,7 +123,7 @@ final class Features
             return array(false, 'Unknown feature or state.');
         }
         $from = self::state($feature);
-        if ($from === $to) {
+        if ($from === $to && !($to === 'enabled' && Legacy::conflict($feature) !== null)) {
             return array(true, 'No change.');
         }
         if ($to === 'enabled') {
