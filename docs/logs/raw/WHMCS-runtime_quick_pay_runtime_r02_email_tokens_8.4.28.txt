@@ -1,0 +1,52 @@
+﻿
+== hooks.php is loaded by WHMCS for the active addon
+  ok   EmailPreSend dispatched by WHMCS reaches MD Quick Pay
+
+== {$md_payment_url} for invoice emails
+  ok   Invoice Created -> permanent URL (via WHMCS hook dispatcher)
+  ok   Invoice Payment Reminder -> permanent URL (via WHMCS hook dispatcher)
+  ok   First Invoice Overdue Notice -> permanent URL (via WHMCS hook dispatcher)
+  ok   Second Invoice Overdue Notice -> permanent URL (via WHMCS hook dispatcher)
+  ok   Third Invoice Overdue Notice -> permanent URL (via WHMCS hook dispatcher)
+  ok   URL is built from the configured System URL, never from request headers
+  ok   repeated reminders yield the identical URL (permanent) and never call Razorpay
+  ok   different invoices get different tokens
+  ok   URL survives an invoice amount change (late fee / credit) unchanged
+
+== Only eligible invoices get a URL
+  ok   non-invoice templates are left alone (no key added)
+  ok   relid 0 / unknown invoice -> nothing supplied or empty
+  ok   paid invoice -> empty
+  ok   cancelled invoice -> empty
+  ok   invoice using another payment method -> empty
+  ok   client whose currency is not INR -> empty (client currency, not the system default)
+  ok   partially paid invoice is eligible and uses the remaining balance
+  ok   an unpaid invoice that is PAST DUE stays eligible
+  ok   module disabled -> empty (no new URLs while disabled)
+  ok   Razorpay gateway unavailable -> empty
+  ok   TEST keys are refused unless explicitly allowed
+  ok   HTTPS is required for payment URLs unless the dev override is ticked
+  ok   any internal error yields an empty field and never an exception (email still sends)
+
+== Revocation and ownership (tokens)
+  ok   token validates
+  ok   garbage / truncated / extended / wrong-case tokens do not validate
+  ok   revoked token stops working and is NOT silently re-issued by later emails
+  ok   regenerating issues a new URL and the old one stays dead
+  ok   token never grants access to a different invoice
+  ok   moving the invoice to another client invalidates the old URL
+  ok   token store never contains the raw token
+
+== Visitor address used for rate limiting
+  ok   proxy headers are IGNORED by default (they are client-controlled)
+  ok   behind a trusted proxy the selected header is used, only when it is a valid IP
+
+== EmailTplMergeFields (template editor)
+  ok   lists the field for invoice templates only
+
+== Documented email snippet renders (Smarty)
+  ok   button appears with a URL and disappears without one
+
+----------------------------------------
+passed: 34  failed: 0
+

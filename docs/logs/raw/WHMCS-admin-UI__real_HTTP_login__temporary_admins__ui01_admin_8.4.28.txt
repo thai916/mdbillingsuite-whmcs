@@ -1,0 +1,36 @@
+﻿
+Warning: Constant MDQP_WHMCS_ROOT already defined in D:\Laragon\www\md_billing_suite\tests\quick_pay\runtime\boot.php on line 8
+
+== Access control (real login)
+  ok   anonymous visitor cannot open the addon page (redirected to the login form)
+  ok   an administrator whose role is not granted the addon sees an access-denied notice, no data
+  ok   a role with addon access but without "Manage Invoice"/"Configure Addon Modules" can view but every state change is refused server-side
+
+== CSRF and settings (full administrator)
+  ok   state change without a token, or with a forged token, is rejected and changes nothing
+  ok   with a valid token the feature states can be changed from the Settings page; defaults on a clean install were "disabled"
+  ok   overview shows both features and honest counters
+  ok   addon configuration saved through the real Setup > Addon Modules form (Configure) persists
+
+== Invoice administration panel and Pause Reminders (real invoice page)
+  ok   the admin invoice page (routed WHMCS 8.13 page) carries ONE MD Billing Suite panel with reminder status, payment URL, Copy and WhatsApp
+  ok   pause the invoice from the real page: form POST with the WHMCS token
+  ok   POST without the token is refused and does not change state
+  ok   a forged invoice id / foreign service id is refused (no IDOR)
+  ok   resume from the real page (hosting released with the invoice), a repeated submission is harmless
+
+== Quick Pay in the real UI
+  ok   the permanent URL opens a confirmation page without creating anything (gateway not installed -> graceful 503, no API call possible)
+  ok   revoke the URL from the real Quick Pay page (token required); the old URL then answers "not valid"
+
+== Safe deactivation through the real Setup > Addon Modules screen
+       WHMCS honoured the refusal (addon still active): YES
+       message shown: 
+  ok   deactivation with an outstanding obligation: what does WHMCS do with status=error? (recorded, not assumed)
+  ok   if WHMCS does NOT honour a refusal, the pre-flight on the Settings page still shows the outstanding obligations
+  ok   after the obligation is resolved the real Deactivate succeeds; Activate brings it back with the SAME secrets and feature states
+
+----------------------------------------
+passed: 17  failed: 0
+removed roles=3 admins=3
+

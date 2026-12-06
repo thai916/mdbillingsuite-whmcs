@@ -1,0 +1,11 @@
+﻿
+== Rollback to an installation without MD Quick Pay
+  ok   deactivation succeeds when nothing is in flight
+  ok   the module files can be removed
+  ok   WHMCS boots, its API works and cron/email hooks run cleanly with the module gone
+  ok   the data tables and encrypted secrets are preserved while the files are gone
+  ok   restoring the files and re-activating keeps the same secrets and the same permanent URLs
+
+----------------------------------------
+passed: 5  failed: 0
+

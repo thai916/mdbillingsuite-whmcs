@@ -1,0 +1,48 @@
+﻿
+== Guest page: confirmation first (email scanners / link previews)
+  ok   GET shows a confirmation page: invoice number, amount and a Continue button; nothing is created
+  ok   security headers on every guest response
+  ok   the page leaks no credentials, no client details and loads nothing external
+  ok   a scanner hammering the link (GET/HEAD x6) still creates nothing
+  ok   invoice number is HTML-escaped
+  ok   unsupported methods -> 405
+
+== POST: CSRF-protected creation, then redirect to Razorpay
+  ok   POST without a CSRF value is refused and creates nothing
+  ok   POST with a forged / foreign / expired CSRF value is refused
+  ok   a POST carrying a token that does not match the URL token is refused
+  ok   valid POST -> 303 to the Razorpay hosted page, exactly one link; client-supplied amount/currency/invoice are ignored
+  ok   clicking again reuses the same Razorpay link
+  ok   the invoice amount changes -> the permanent URL still works and now pays the new balance
+
+== Invalid, revoked and unusable links
+  ok   invalid token -> 404 with a generic message
+  ok   revoked token looks exactly like an invalid one (no oracle)
+  ok   paid invoice -> the exact required message (GET and POST)
+  ok   cancelled / other gateway / non-INR invoices get a generic message and leak nothing
+  ok   module disabled / gateway unavailable -> 503, not a crash
+  ok   Razorpay timing out during POST -> 503 with Retry-After, no second link
+
+== Rate limiting
+  ok   repeated invalid tokens from one address are throttled (429)
+  ok   repeated link creation per token is throttled
+
+== Webhook over real HTTP (status codes)
+  ok   GET -> 405
+  ok   missing / wrong / tampered signature -> 401 and nothing happens
+  ok   valid signature, invalid JSON -> 400; oversized -> 413
+  ok   unrelated payment link -> 200 ignored
+  ok   Razorpay unreachable while verifying -> 503 (Razorpay will redeliver), nothing booked
+  ok   valid signed event -> 200, payment verified and booked, invoice Paid; duplicate -> 200 and still one entry
+  ok   webhook responses never contain credentials or internal detail
+
+== Production-like instance: shipped endpoints, NO test doubles (amendment C)
+  ok   without injected doubles the official Razorpay gateway is simply "not available" (module not installed here)
+  ok   a webhook for one of our links is NOT processed with mocked data: 503, no ledger row, no accounting
+  ok   and a webhook signed with ANY other secret is rejected before anything else
+  ok   the test seam is closed in a normal process: Services::override() throws without MDBS_TESTING
+  ok   the distributable tree contains no mock/test files
+
+----------------------------------------
+passed: 32  failed: 0
+

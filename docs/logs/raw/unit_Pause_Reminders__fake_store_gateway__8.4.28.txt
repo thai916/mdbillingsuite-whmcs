@@ -1,0 +1,138 @@
+﻿PHP 8.4.28
+
+AdminControllerTest
+  [ok]   testEveryPageRendersWithoutNotices
+  [ok]   testDashboardShowsTheSummaryAndRows
+  [ok]   testLongPauseIndicatorIsInformationalOnly
+  [ok]   testInvoicePageShowsTheControlsAndEscapesUserInput
+  [ok]   testHostingSectionExplainsWhyItIsUnavailable
+  [ok]   testPaidInvoiceCannotBePausedFromTheForm
+  [ok]   testSavingThroughThePostHandler
+  [ok]   testStateChangingActionsIgnoreGetRequests
+  [ok]   testForgedServiceInThePostHandlerIsRefused
+  [ok]   testReleaseNeverMeansAllUnlessExplicit
+  [ok]   testResumeFlowThroughThePostHandler
+  [ok]   testFailedResumeKeepsTheFormValuesAndShowsTheError
+  [ok]   testEmailFailureIsShownAndARetryButtonAppears
+  [ok]   testHostingPageActionsWork
+  [ok]   testPrepareForDeactivationPage
+  [ok]   testReconcileButton
+  [ok]   testHistoryPage
+EmailGuardTest
+  [ok]   testAllFourReminderTemplatesAreSuppressedForAPausedInvoice
+  [ok]   testOtherInvoicesAreNotSuppressed
+  [ok]   testUnrelatedEmailsAreNeverSuppressedEvenWithTheSameId
+  [ok]   testNearMissNamesAreNotMatched
+  [ok]   testInvalidRelidIsIgnored
+  [ok]   testNonStringMessageNameIsIgnored
+  [ok]   testATemplateOfAnotherTypeWithTheSameNameIsNotSuppressed
+  [ok]   testExtraTemplatesRequireInvoiceTypeAndExactName
+  [ok]   testNoDatabaseLookupsForUnrelatedEmails
+  [ok]   testMinimalLookupsForAReminder
+  [ok]   testPauseLookupIsSkippedWhenTheTemplateIsNotAnInvoiceTemplate
+HostingProtectionTest
+  [ok]   testProtectCapturesOriginalAppliesAndVerifies
+  [ok]   testExistingOverrideIsPreservedAndRestoredExactly
+  [ok]   testOriginallyDisabledOverrideIsRestoredToDisabled
+  [ok]   testProtectionIsReferenceCounted
+  [ok]   testOneInvoiceNeverRemovesProtectionNeededByAnother
+  [ok]   testReleaseIsIdempotent
+  [ok]   testProtectIsIdempotent
+  [ok]   testServiceOfAnotherClientIsRejected
+  [ok]   testOnlyActiveOrPendingServicesAreEligible
+  [ok]   testApiFailureLeavesTheServiceUntouched
+  [ok]   testASilentNoOpIsDetectedByReadingTheServiceBack
+  [ok]   testAGarbledDateIsRolledBackToTheExactOriginal
+  [ok]   testAnExceptionFromTheApiIsHandled
+  [ok]   testFailedRollbackKeepsRecoveryInformationAndCanBeRetried
+  [ok]   testManualChangeWhileProtectedIsNeverSilentlyOverwritten
+  [ok]   testConflictCanBeResolvedByForcingTheOriginal
+  [ok]   testConflictCanBeResolvedByKeepingTheCurrentSettings
+  [ok]   testJoiningDetectsAManualChange
+  [ok]   testAProtectionStartedDuringAnApplyIsBlocked
+  [ok]   testAProtectionStartedDuringARestoreIsBlocked
+  [ok]   testALostInsertRaceFallsBackToJoiningTheWinner
+  [ok]   testCrashDuringApplyIsRolledBackByReconciliation
+  [ok]   testCrashDuringRestoreIsFinishedByReconciliation
+  [ok]   testStalePendingJoinIsPromotedOnlyWhenTheServiceIsReallyProtected
+  [ok]   testFailedRestorationsAreRetriedAutomaticallyWithoutNoise
+  [ok]   testPrepareForDeactivationRestoresEverythingItSafelyCan
+  [ok]   testDeletedServiceDoesNotBreakRelease
+  [ok]   testASecondProtectionCycleCapturesAFreshOriginal
+  [ok]   testAFailedTransactionRollsBackItsBookkeeping
+ReminderManagerTest
+  [ok]   testPausingAPartiallyPaidInvoiceLeavesBillingDataUntouched
+  [ok]   testOnlyUnpaidInvoicesWithABalanceCanBePaused
+  [ok]   testNothingIsSavedWithoutPauseOrHosting
+  [ok]   testEditingAPausedInvoiceUpdatesTheNotesOnly
+  [ok]   testOnlyVerifiedHostingItemsOfTheInvoiceClientAreEligible
+  [ok]   testHostingProtectionIsOptionalAndDisabledByDefaultSetting
+  [ok]   testPausingDoesNotEnableHostingProtectionByItself
+  [ok]   testForgedServiceIdsAreRejected
+  [ok]   testHostingRequiresAReminderPauseAndASelection
+  [ok]   testProtectingAndUnprotectingThroughTheSettingsForm
+  [ok]   testAHostingFailureNeverBlocksTheReminderPause
+  [ok]   testResumeUpdatesTheDueDateAndSendsTheReminder
+  [ok]   testResumeWithoutTheImmediateReminder
+  [ok]   testRepeatedSubmissionIsHarmless
+  [ok]   testAMissingOrForgedFormTokenIsRefusedBeforeAnythingChanges
+  [ok]   testInvalidInputDoesNotConsumeTheToken
+  [ok]   testResumeValidatesTheHostingChoice
+  [ok]   testResumeCanReleaseHostingImmediately
+  [ok]   testResumeCanKeepHostingProtectedUntilPaid
+  [ok]   testADueDateApiFailureLeavesTheInvoicePausedAndChangesNothing
+  [ok]   testASuccessfulApiCallThatDidNotChangeTheDueDateIsTreatedAsAFailure
+  [ok]   testIfTheRecordCannotBeUpdatedTheDueDateIsRevertedAndRemindersStayPaused
+  [ok]   testResumeRefusesAnInvoiceThatIsNoLongerOpen
+  [ok]   testEmailFailureIsReportedHonestlyAndCanBeRetriedSafely
+  [ok]   testRetryIsNotOfferedWhenNothingFailed
+  [ok]   testAnAbandonedSendingStateRequiresAStalenessPeriodBeforeRetry
+  [ok]   testFullPaymentEndsThePauseAndRestoresHostingExactlyOnce
+  [ok]   testCleanupOfAnUnmanagedInvoiceDoesNothing
+  [ok]   testClosingOneInvoiceKeepsProtectionNeededByAnother
+  [ok]   testPartialPaymentsNeverResumeOrReleaseAnything
+  [ok]   testReconciliationClosesPaidCancelledRefundedAndDeletedInvoices
+  [ok]   testAReopenedInvoiceIsNeverReprotectedAutomatically
+  [ok]   testASplitInvoiceIsFlaggedAndNothingIsTransferred
+  [ok]   testStructuralChangesAreFlaggedByReconciliation
+  [ok]   testScheduledHostingReleaseHappensOnTheChosenDateOnly
+  [ok]   testScheduledReleaseKeepsAServiceThatAnotherInvoiceStillNeeds
+  [ok]   testPaymentBeforeTheReleaseDateReleasesImmediately
+  [ok]   testOrphanedClaimsOfClosedInvoicesAreReleased
+  [ok]   testReleaseHostingRequiresAClaimOfThatInvoice
+  [ok]   testDashboardRowsAndPerCurrencyTotals
+  [ok]   testAMissingInvoiceIsFlaggedOnTheDashboard
+SchemaConsistencyTest
+  [ok]   testEveryRecordColumnWrittenExistsInTheSchema
+  [ok]   testEveryProtectionColumnWrittenExistsInTheSchema
+  [ok]   testEveryStateColumnWrittenExistsInTheSchema
+  [ok]   testEveryLogColumnWrittenExistsInTheSchema
+  [ok]   testUniqueKeysTheLogicDependsOnAreDefined
+  [ok]   testStoreInterfaceIsFullyImplementedByBothStores
+  [ok]   testGatewayInterfaceIsFullyImplementedByBothGateways
+StaticChecksTest
+  [ok]   testEveryTranslationKeyUsedExists
+  [ok]   testLoggedActionNamesAreAllTranslated
+  [ok]   testNoPhp80OnlySyntaxOrFunctions
+  [ok]   testEverySourceFileHasLicenseNoticeAndDirectAccessGuard
+  [ok]   testNoCoreFileReferencesOrSecretsInTheSource
+  [ok]   testStateChangingCodeDoesNotReadSuperglobalsExceptTheEntryPoint
+  [ok]   testModuleMetadata
+SupportTest
+  [ok]   testBuiltInTemplatesAreTheFourStandardReminders
+  [ok]   testTemplateMatchingIsExactAndCaseSensitive
+  [ok]   testExtraTemplatesAreExactMatchesOnly
+  [ok]   testParseDateIsStrict
+  [ok]   testFutureDateValidation
+  [ok]   testDateMath
+  [ok]   testOverrideNormalisationAndComparison
+  [ok]   testIndefiniteDetection
+  [ok]   testInvoiceRules
+  [ok]   testReleaseWarnings
+  [ok]   testFilters
+  [ok]   testSearchSortAndPagination
+  [ok]   testSummaryNeverMixesCurrencies
+
+----------------------------------------
+Tests: 125, passed: 125, failed: 0, assertions: 812
+

@@ -1,0 +1,36 @@
+﻿
+== Activation
+  ok   module is not active before the test
+  ok   activate() succeeds and WHMCS persists the activation
+  ok   all five tables exist and are InnoDB utf8mb4
+  ok   uniqueness constraints exist (one live link per invoice, one ledger row per payment, one token per invoice)
+  ok   database really refuses a second live link for one invoice, but allows terminal history
+  ok   secrets exist, are distinct, 256-bit, and encrypted at rest
+  ok   the WHMCS encryption hash is never used as the signing key (token differs from a cc_encryption_hash derivation)
+  ok   settings default safely when never saved
+  ok   expiry setting is clamped to 1..60 days
+  ok   config exposes exactly the minimal admin settings
+
+== Reactivation keeps issued URLs valid (amendment A)
+  ok   token resolves while active
+  ok   upgrade() is idempotent and keeps both secrets
+  ok   deactivation with nothing in flight succeeds and removes only WHMCS settings rows
+  ok   while deactivated: pay/webhook/hooks treat the module as inactive
+  ok   reactivation keeps the SAME secrets and the SAME permanent URL
+
+== Safe deactivation (amendment F)
+  ok   deactivation is refused with a live link
+  ok   deactivation is refused with a uncertain create
+  ok   deactivation is refused with a pending cancellation
+  ok   deactivation is refused with a create in progress
+  ok   deactivation is refused with a partially paid link
+  ok   deactivation is refused while a closed create may still be an orphan
+  ok   deactivation is refused with a payment mid-processing
+  ok   deactivation is refused with an unreviewed captured payment
+  ok   terminal links and resolved/applied payments do not block deactivation
+       note: WHMCS's real admin controller was not driven (needs a login); that it honours status=error is a pre-production check
+  ok   a refused deactivation leaves the addon fully active (emulated admin flow honours status=error)
+
+----------------------------------------
+passed: 25  failed: 0
+

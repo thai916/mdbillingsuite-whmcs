@@ -1,0 +1,8 @@
+﻿
+== Concurrent protect / release against one real service
+  ok   4 processes protect one service for 4 different invoices at once: one original captured, every claim consistent
+  ok   concurrent release of the same claim is idempotent (exactly one restoration)
+
+----------------------------------------
+passed: 2  failed: 0
+

@@ -1,0 +1,46 @@
+﻿
+== Permissions
+  ok   an anonymous / unknown session has no permissions
+  ok   the existing full administrator holds the permissions the actions require
+       (hasPermission for an invented name returned false)
+  ok   permission names are validated by WHMCS (an invented permission is not granted)
+  ok   every state-changing action is refused without a session
+
+== CSRF protection on every action
+  ok   a POST without the WHMCS CSRF token changes nothing
+  ok   a forged / stale token is refused too
+  ok   every form on the page carries a CSRF token field
+  ok   an unknown action is refused
+
+== Secrets: masked, revealed on request, rotated
+  ok   the page never prints the webhook secret, the signing secret or any Razorpay credential
+  ok   Reveal (authorised + CSRF) shows the webhook secret for configuration, and the signing secret stays hidden
+  ok   Rotate generates a new webhook secret; the old one stops authenticating; issued URLs are unaffected
+  ok   rotation is recorded in the activity log (without the secret)
+
+== Review queue and manual reconciliation
+  ok   flagged payments are listed with reason and amount; hostile text is escaped
+  ok   Mark resolved: records who and when, requires the row to be in review
+  ok   Retry re-opens a flagged payment that was never booked and processes it again
+  ok   Retry never re-books a payment that already has a WHMCS transaction
+  ok   Run reconciliation now recovers a missed webhook
+  ok   Recheck on a single link works
+
+== Per-invoice URL management
+  ok   invoice panel shows the permanent URL; Revoke kills it; Issue new URL replaces it
+  ok   unknown invoice id is handled
+
+== Wind-down / safe shutdown tooling
+  ok   "cancel all live links" cancels them at Razorpay, leaves none live, then deactivation becomes possible
+  ok   disabling new links does not stop reconciliation (cron still books a payment on an existing link)
+  ok   the webhook keeps working while new links are disabled
+
+== Admin invoice page: AdminInvoicesControlsOutput
+  ok   shows the copyable permanent URL for an eligible invoice (dispatched by WHMCS), without calling Razorpay
+  ok   explains why there is no URL for paid / other-gateway / disabled / revoked
+  ok   hook output is safe to embed (no nested <form>, escaped attributes)
+  ok   no WHMCS template is modified: the module only returns HTML through the documented hook
+
+----------------------------------------
+passed: 27  failed: 0
+

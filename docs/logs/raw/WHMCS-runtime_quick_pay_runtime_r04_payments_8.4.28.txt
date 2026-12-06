@@ -1,0 +1,74 @@
+﻿
+== Successful payment
+  ok   payment_link.paid -> verified, recorded once in WHMCS, invoice Paid, ledger + link updated
+  ok   our own AddInvoicePayment does not make the invoice hooks cancel/re-queue the very link that was paid
+  ok   the call sequence is exactly: fetch link, fetch payment (independent verification) - nothing else
+  ok   actual fee is used; missing or implausible fees are recorded as 0.00
+  ok   payment date is the actual capture time, not "now"
+  ok   paise precision survives end to end (1234.57 INR)
+  ok   the WHMCS payment confirmation machinery runs (InvoicePaid hook fired exactly once)
+
+== Idempotency and concurrency
+  ok   duplicate webhook deliveries record the payment once
+  ok   after the first delivery, repeats do not even call Razorpay for the payment again
+  ok   out-of-order events: cancelled/expired arriving AFTER paid never downgrade the link
+  ok   out-of-order events: "paid" arriving after we had already queued a cancel still books the money
+  ok   missed webhook: cron recovery books the payment
+  ok   missed webhook when Razorpay does not list payments on the link: falls back to the order's payments
+  ok   Razorpay unreachable while verifying: webhook answers 503 (so Razorpay retries), nothing booked, retry succeeds
+
+== Concurrent duplicate webhook deliveries (4 real processes)
+  ok   all four deliveries were acknowledged
+  ok   exactly ONE WHMCS transaction exists for the payment
+  ok   exactly ONE ledger row; invoice Paid with the right amount
+
+== Webhook authenticity
+  ok   invalid signature -> 401, nothing happens, no Razorpay call
+  ok   the OFFICIAL module's webhook secret is not accepted (separate secret)
+  ok   valid signature but invalid JSON -> 400
+  ok   non-POST -> 405; oversized body -> 413
+  ok   module inactive (deactivated) -> 503, never processes
+  ok   events we do not subscribe to are ignored even for our own links
+  ok   payment links NOT created by MD Quick Pay are ignored (unrelated merchant links)
+  ok   a malformed link id in the payload is ignored
+  ok   Razorpay gateway unavailable -> 503 so the event is redelivered
+
+== The webhook payload is never trusted: independent verification
+  ok   payment id from ANOTHER link named in the webhook is rejected (association check)
+  ok   payload claiming "paid" for a link Razorpay says is unpaid books nothing
+  ok   authorised-but-not-captured, failed and abandoned payments book nothing
+  ok   captured amount different from the link amount (unexpected partial payment) is preserved for review, not booked
+  ok   captured currency other than INR -> review, not booked
+
+== Money is never silently discarded (payment vs the invoice at settlement time)
+  ok   invoice settled manually while the customer was paying: payment kept, flagged, NOT booked, no credit created
+  ok   invoice cancelled / refunded while paying: payment kept for review
+  ok   invoice reduced meanwhile (credit applied): the over-payment is preserved for review
+  ok   late fee added meanwhile: the captured (lower) amount is booked, the invoice stays Unpaid for the rest
+  ok   invoice moved to another client meanwhile: review
+  ok   invoice deleted meanwhile: review
+
+== Coexistence with the official Razorpay module (same payment id, same WHMCS ledger)
+  ok   official module booked the payment first: ours sees the identical transaction and does NOT book it again
+  ok   an existing transaction with the same id on a DIFFERENT invoice is not mistaken for ours -> review
+  ok   an existing transaction with the same id but a different amount -> review
+  ok   WHMCS's own duplicate guard (checkCbTransID, used by the official webhook) stops on a payment WE booked
+  ok   our payment links carry no whmcs_order_id note, so the official order.paid handler cannot match them
+
+== Interrupted reconciliation and recovery
+  ok   crash AFTER AddInvoicePayment, BEFORE the ledger update: recovery finds the entry and does not book twice
+  ok   crash BEFORE AddInvoicePayment: recovery books it exactly once
+       (GetInvoice after the half-applied crash: status Unpaid, balance 0 paise)
+  ok   crash that left the entry but never marked the invoice Paid -> flagged, not silently "applied"
+  ok   the ledger-recovery pass leaves rows younger than 5 minutes alone (a live request may still own them)
+
+== Test / live isolation (amendment C)
+  ok   TEST-mode payment is recorded in the ledger only: no WHMCS accounting, invoice untouched
+  ok   TEST-mode payment settles the invoice ONLY with the explicit sandbox switch
+  ok   a TEST link whose payment arrives while LIVE keys are active is ignored (cannot settle production invoices)
+  ok   a LIVE link whose payment arrives while TEST keys are active is ignored too
+  ok   a test-mode ledger row can never be settled later by a retry under live keys
+
+----------------------------------------
+passed: 51  failed: 0
+

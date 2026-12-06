@@ -95,6 +95,9 @@ t('the WHMCS encryption hash is never used as the signing key (token differs fro
 t('settings default safely when never saved', function () {
     Capsule::table('tbladdonmodules')->where('module', 'md_billing_suite')->whereNotIn('setting', ['version', 'access'])->delete();
     Settings::flush();
+    // suite: the on/off switch is the feature state (kept in mod_md_bsuite_kv, deliberately surviving deactivation); with no state row it defaults to disabled
+    Capsule::table('mod_md_bsuite_kv')->where('k', 'state:quick_pay')->delete();
+    \MdBillingSuite\Core\Kv::flush();
     eq(false, Settings::enabled(), 'new links off by default');
     eq(true, Settings::requireHttps(), 'HTTPS required by default');
     eq(false, Settings::allowTestKeys());

@@ -284,6 +284,22 @@ t('a legacy copy that is present but NOT registered in WHMCS is harmless', funct
     @unlink($dir . '/hooks.php');
 });
 
+group('Operational warnings (Overview)');
+t('a stale cron heartbeat with open obligations is reported; a fresh one is not', function () use ($setup) {
+    $setup();
+    $inv = Sc::invoice('500.00');
+    Sc::liveLink($inv);
+    Kv::set('heartbeat', date('Y-m-d H:i:s', time() - 40 * 3600));
+    // (render() itself needs a logged-in role; the overview builder is exercised directly)
+    $m = new ReflectionMethod(MdBillingSuite\Core\AdminRouter::class, 'overview');
+    $m->setAccessible(true);
+    $stale = (string) $m->invoke(null, 'addonmodules.php?module=md_billing_suite');
+    ok(strpos($stale, 'daily cron has not run') !== false, 'stale heartbeat warning');
+    Kv::set('heartbeat', date('Y-m-d H:i:s'));
+    $fresh = (string) $m->invoke(null, 'addonmodules.php?module=md_billing_suite');
+    ok(strpos($fresh, 'daily cron has not run') === false);
+    ok(strpos($fresh, '>1<') !== false || strpos($fresh, '1</td>') !== false, 'live link counted');
+});
 group('State transitions and obligations');
 t('"inactive" is refused while obligations exist and accepted when they are resolved', function () use ($setup) {
     $setup();
