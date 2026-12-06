@@ -1,0 +1,40 @@
+{
+    "entity":  "event",
+    "event":  "order.paid",
+    "contains":  [
+                     "payment",
+                     "order"
+                 ],
+    "payload":  {
+                    "payment":  {
+                                    "entity":  {
+                                                   "id":  "{{PAYMENT}}",
+                                                   "entity":  "payment",
+                                                   "amount":  "{{AMOUNT}}",
+                                                   "currency":  "INR",
+                                                   "status":  "captured",
+                                                   "order_id":  "{{ORDER}}",
+                                                   "invoice_id":  null,
+                                                   "method":  "upi",
+                                                   "captured":  true,
+                                                   "notes":  {
+                                                                 "md_qp_invoice_id":  "{{INVOICE}}"
+                                                             }
+                                               }
+                                },
+                    "order":  {
+                                  "entity":  {
+                                                 "id":  "{{ORDER}}",
+                                                 "entity":  "order",
+                                                 "amount":  "{{AMOUNT}}",
+                                                 "amount_paid":  "{{AMOUNT}}",
+                                                 "currency":  "INR",
+                                                 "status":  "paid",
+                                                 "notes":  {
+                                                               "md_qp_invoice_id":  "{{INVOICE}}",
+                                                               "reference_id":  "{{REFERENCE}}"
+                                                           }
+                                             }
+                              }
+                }
+}

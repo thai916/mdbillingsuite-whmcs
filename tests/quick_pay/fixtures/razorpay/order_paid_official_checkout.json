@@ -1,0 +1,39 @@
+{
+    "entity":  "event",
+    "event":  "order.paid",
+    "contains":  [
+                     "payment",
+                     "order"
+                 ],
+    "payload":  {
+                    "payment":  {
+                                    "entity":  {
+                                                   "id":  "{{PAYMENT}}",
+                                                   "entity":  "payment",
+                                                   "amount":  "{{AMOUNT}}",
+                                                   "currency":  "INR",
+                                                   "status":  "captured",
+                                                   "order_id":  "{{ORDER}}",
+                                                   "invoice_id":  null,
+                                                   "method":  "upi",
+                                                   "captured":  true,
+                                                   "notes":  {
+
+                                                             }
+                                               }
+                                },
+                    "order":  {
+                                  "entity":  {
+                                                 "id":  "{{ORDER}}",
+                                                 "entity":  "order",
+                                                 "amount":  "{{AMOUNT}}",
+                                                 "amount_paid":  "{{AMOUNT}}",
+                                                 "currency":  "INR",
+                                                 "status":  "paid",
+                                                 "notes":  {
+                                                               "whmcs_order_id":  "{{INVOICE}}"
+                                                           }
+                                             }
+                              }
+                }
+}

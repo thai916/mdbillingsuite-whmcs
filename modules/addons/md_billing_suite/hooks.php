@@ -57,3 +57,6 @@ add_hook('DailyCronJob', 1, function ($vars) {
 add_hook('AdminInvoicesControlsOutput', 1, function ($vars) {
     return Hooks::adminInvoicesControls($vars);
 });
+add_hook('AdminAreaFooterOutput', 1, function ($vars) {
+    return Hooks::adminFooter($vars);
+});

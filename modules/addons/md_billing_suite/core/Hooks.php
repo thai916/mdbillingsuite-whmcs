@@ -126,7 +126,9 @@ final class Hooks
         });
     }
 
-    /** One coherent panel on the admin invoice page. */
+    private static $panelShown = false;
+
+    /** One coherent panel on the admin invoice page (classic invoices.php page: AdminInvoicesControlsOutput). */
     public static function adminInvoicesControls($vars): string
     {
         $vars = (array) $vars;
@@ -143,6 +145,38 @@ final class Hooks
         if ($pr === '' && $qp === '') {
             return '';
         }
+        self::$panelShown = true;
         return '<div class="mdbs-invoice-panel" style="margin:10px 0"><div style="font-weight:bold;margin-bottom:2px">MD Billing Suite</div>' . $pr . $qp . '</div>';
+    }
+
+    /**
+     * WHMCS 8.13 renders invoices on the routed page /admin/billing/invoice/{id}, which does not dispatch
+     * AdminInvoicesControlsOutput (verified on 8.13.1). The documented AdminAreaFooterOutput hook is used there instead:
+     * the same panel is emitted hidden and moved under the page heading. Never both on one request.
+     */
+    public static function adminFooter($vars): string
+    {
+        try {
+            if (self::$panelShown) {
+                return '';
+            }
+            $route = isset($_GET['rp']) ? (string) $_GET['rp'] : '';
+            if (!preg_match('#^/admin/billing/invoice/(\d+)(?:/|$)#', $route, $m)) {
+                return '';
+            }
+            $userId = (int) \WHMCS\Database\Capsule::table('tblinvoices')->where('id', (int) $m[1])->value('userid');
+            $panel = self::adminInvoicesControls(array('invoiceid' => (int) $m[1], 'userid' => $userId));
+            if ($panel === '') {
+                return '';
+            }
+            $js = <<<'JS'
+<script>(function(){var h=document.getElementById("mdbs-panel-holder");if(!h){return;}
+var p=h.firstElementChild;var t=document.querySelector(".contentarea h1")||document.querySelector(".contentarea");
+if(p&&t&&t.parentNode){t.parentNode.insertBefore(p,t.nextSibling);h.parentNode.removeChild(h);}else{h.style.display="block";}})();</script>
+JS;
+            return '<div id="mdbs-panel-holder" style="display:none">' . $panel . '</div>' . $js;
+        } catch (\Throwable $e) {
+            return '';
+        }
     }
 }

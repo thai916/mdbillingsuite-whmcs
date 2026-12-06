@@ -1,0 +1,37 @@
+{
+    "entity":  "event",
+    "event":  "payment_link.paid",
+    "contains":  [
+                     "payment_link",
+                     "payment"
+                 ],
+    "payload":  {
+                    "payment_link":  {
+                                         "entity":  {
+                                                        "id":  "plink_NotOurs12345",
+                                                        "amount":  100,
+                                                        "currency":  "INR",
+                                                        "status":  "paid",
+                                                        "notes":  {
+
+                                                                  }
+                                                    }
+                                     },
+                    "payment":  {
+                                    "entity":  {
+                                                   "id":  "{{PAYMENT}}",
+                                                   "entity":  "payment",
+                                                   "amount":  "{{AMOUNT}}",
+                                                   "currency":  "INR",
+                                                   "status":  "captured",
+                                                   "order_id":  "{{ORDER}}",
+                                                   "invoice_id":  null,
+                                                   "method":  "upi",
+                                                   "captured":  true,
+                                                   "notes":  {
+
+                                                             }
+                                               }
+                                }
+                }
+}
