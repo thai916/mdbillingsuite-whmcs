@@ -11,7 +11,7 @@ use WHMCS\Database\Capsule;
 
 // The addon must already be activated (with WHMCS's cached hook list) BEFORE this process boots,
 // because WHMCS reads that list at init. tests/run-runtime.ps1 activates it in a prior process.
-if (\WHMCS\Config\Setting::getValue('AddonModulesHooks') !== 'md_billing_suite') {
+if (\WHMCS\Config\Setting::getValue('AddonModulesHooks') !== 'mdbillingsuite_whmcs') {
     fwrite(STDERR, "Addon not activated before boot; run tests/run-runtime.ps1\n");
     exit(2);
 }
@@ -41,7 +41,7 @@ group('{$md_payment_url} for invoice emails');
 foreach ($tplNames as $tpl) {
     t("$tpl -> permanent URL (via WHMCS hook dispatcher)", function () use ($viaWhmcs, $tpl, $inv) {
         $u = $viaWhmcs($tpl, $inv);
-        ok(strpos($u, 'http://whmcs8.test/modules/addons/md_billing_suite/pay.php?token=') === 0, $u);
+        ok(strpos($u, 'http://whmcs8.test/modules/addons/mdbillingsuite_whmcs/pay.php?token=') === 0, $u);
         $token = substr($u, strpos($u, 'token=') + 6);
         ok(Security::isTokenShape($token), 'token shape');
         $ref = TokenService::resolve($token);
@@ -275,6 +275,6 @@ t('button appears with a URL and disappears without one', function () use ($snip
 
 Fixtures::purgeTestClients();
 Fixtures::purgeInrIfWeCreatedIt();
-Capsule::table('tbladdonmodules')->where('module', 'md_billing_suite')->whereNotIn('setting', ['version', 'access'])->delete();
+Capsule::table('tbladdonmodules')->where('module', 'mdbillingsuite_whmcs')->whereNotIn('setting', ['version', 'access'])->delete();
 Settings::flush();
 finish();

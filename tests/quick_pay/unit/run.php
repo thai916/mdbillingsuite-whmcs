@@ -8,7 +8,7 @@
 define('MDBS_QP_LIB', true);
 define('MDBS_VERSION', '0.1.0');
 
-$lib = dirname(__DIR__, 3) . '/modules/addons/md_billing_suite/features/quick_pay/lib/';
+$lib = dirname(__DIR__, 3) . '/modules/addons/mdbillingsuite_whmcs/features/quick_pay/lib/';
 require __DIR__ . '/harness.php';
 foreach (['Money', 'Security', 'Decision', 'Razorpay'] as $f) {
     require $lib . $f . '.php';

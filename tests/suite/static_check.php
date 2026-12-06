@@ -5,7 +5,7 @@
  * only evidence for 7.4 and is reported as "static review", never as "runtime tested".
  *   php tests/suite/static_check.php
  */
-$tree = dirname(__DIR__, 2) . '/modules/addons/md_billing_suite';
+$tree = dirname(__DIR__, 2) . '/modules/addons/mdbillingsuite_whmcs';
 $tokens = ['T_MATCH', 'T_NULLSAFE_OBJECT_OPERATOR', 'T_ATTRIBUTE', 'T_ENUM', 'T_READONLY'];
 $banned = ['str_contains', 'str_starts_with', 'str_ends_with', 'array_is_list', 'get_debug_type', 'get_resource_id', 'fdiv', 'mb_str_pad', 'json_validate', 'array_find'];
 $problems = [];

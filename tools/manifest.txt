@@ -1,5 +1,6 @@
 CHANGELOG.md
 LICENSE
+NOTICE.md
 README.md
 core/.htaccess
 core/Access.php
@@ -83,6 +84,6 @@ features/quick_pay/lib/bootstrap.php
 features/quick_pay/lib/index.php
 hooks.php
 index.php
-md_billing_suite.php
+mdbillingsuite_whmcs.php
 pay.php
 webhook.php

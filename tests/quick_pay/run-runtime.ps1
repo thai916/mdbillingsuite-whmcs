@@ -10,7 +10,7 @@ $ErrorActionPreference = 'Stop'
 $Suites = @($Suites | ForEach-Object { $_ -split ',' })   # `powershell -File` passes "a,b" as one string
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 if ($FromZip) {
-    $zip = Get-ChildItem (Join-Path $root 'dist') -Filter 'md_billing_suite-*-development-preview.zip' | Sort-Object LastWriteTime | Select-Object -Last 1
+    $zip = Get-ChildItem (Join-Path $root 'dist') -Filter 'mdbillingsuite_whmcs-*-development-preview.zip' | Sort-Object LastWriteTime | Select-Object -Last 1
     if (-not $zip) { throw 'no ZIP in dist/ - run tools/build.php first' }
     $tmp = Join-Path $env:TEMP 'mdbs_zip_install'
     if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }
@@ -18,8 +18,8 @@ if ($FromZip) {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     [IO.Compression.ZipFile]::ExtractToDirectory($zip.FullName, $tmp)
     Write-Host "Installing from $($zip.Name)"
-    $dst = 'D:\Laragon\www\whmcs8\modules\addons\md_billing_suite'
-    robocopy (Join-Path $tmp 'modules\addons\md_billing_suite') $dst /MIR /NFL /NDL /NJH /NJS /NP | Out-Null
+    $dst = 'D:\Laragon\www\whmcs8\modules\addons\mdbillingsuite_whmcs'
+    robocopy (Join-Path $tmp 'modules\addons\mdbillingsuite_whmcs') $dst /MIR /NFL /NDL /NJH /NJS /NP | Out-Null
     if ($LASTEXITCODE -ge 8) { throw "robocopy failed ($LASTEXITCODE)" }
 } else {
     & powershell -File (Join-Path $root 'tools\deploy-local.ps1') | Out-Null

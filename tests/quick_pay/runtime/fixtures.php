@@ -101,14 +101,14 @@ final class Fixtures
     public static function activateAddon(): array
     {
         $a = new \WHMCS\Module\Addon();
-        $a->load('md_billing_suite');
+        $a->load('mdbillingsuite_whmcs');
         $res = $a->call('activate');
         if (($res['status'] ?? '') === 'success') {
-            if (!Capsule::table('tbladdonmodules')->where('module', 'md_billing_suite')->where('setting', 'version')->exists()) {
+            if (!Capsule::table('tbladdonmodules')->where('module', 'mdbillingsuite_whmcs')->where('setting', 'version')->exists()) {
                 $a->activate();                       // WHMCS persistence: once, like the real admin action
             }
-            \WHMCS\Config\Setting::setValue('ActiveAddonModules', 'md_billing_suite');
-            \WHMCS\Config\Setting::setValue('AddonModulesHooks', 'md_billing_suite');
+            \WHMCS\Config\Setting::setValue('ActiveAddonModules', 'mdbillingsuite_whmcs');
+            \WHMCS\Config\Setting::setValue('AddonModulesHooks', 'mdbillingsuite_whmcs');
         }
         \MdBillingSuite\QuickPay\Settings::flush();
         return (array) $res;
@@ -118,10 +118,10 @@ final class Fixtures
     public static function deactivateAddon(): array
     {
         $a = new \WHMCS\Module\Addon();
-        $a->load('md_billing_suite');
+        $a->load('mdbillingsuite_whmcs');
         $res = $a->call('deactivate');
         if (($res['status'] ?? '') === 'success') {
-            Capsule::table('tbladdonmodules')->where('module', 'md_billing_suite')->delete();
+            Capsule::table('tbladdonmodules')->where('module', 'mdbillingsuite_whmcs')->delete();
             \WHMCS\Config\Setting::setValue('ActiveAddonModules', '');
             \WHMCS\Config\Setting::setValue('AddonModulesHooks', '');
         }
@@ -143,11 +143,11 @@ final class Fixtures
             \MdBillingSuite\Core\Kv::set('state:quick_pay', $value === 'on' ? 'enabled' : 'disabled');
             return;
         }
-        $exists = Capsule::table('tbladdonmodules')->where('module', 'md_billing_suite')->where('setting', $name)->exists();
+        $exists = Capsule::table('tbladdonmodules')->where('module', 'mdbillingsuite_whmcs')->where('setting', $name)->exists();
         if ($exists) {
-            Capsule::table('tbladdonmodules')->where('module', 'md_billing_suite')->where('setting', $name)->update(['value' => $value]);
+            Capsule::table('tbladdonmodules')->where('module', 'mdbillingsuite_whmcs')->where('setting', $name)->update(['value' => $value]);
         } else {
-            Capsule::table('tbladdonmodules')->insert(['module' => 'md_billing_suite', 'setting' => $name, 'value' => $value]);
+            Capsule::table('tbladdonmodules')->insert(['module' => 'mdbillingsuite_whmcs', 'setting' => $name, 'value' => $value]);
         }
         \MdBillingSuite\QuickPay\Settings::flush();
     }

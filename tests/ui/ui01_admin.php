@@ -15,12 +15,12 @@ if (!$creds) {
     fwrite(STDERR, "no credentials file\n");
     exit(2);
 }
-$ADDON = '/admin/addonmodules.php?module=md_billing_suite';
+$ADDON = '/admin/addonmodules.php?module=mdbillingsuite_whmcs';
 $state = function (string $f): string {
     Kv::flush();
     return Kv::get('state:' . $f, 'disabled');
 };
-$rows = fn() => (int) Capsule::table('tbladdonmodules')->where('module', 'md_billing_suite')->count();
+$rows = fn() => (int) Capsule::table('tbladdonmodules')->where('module', 'mdbillingsuite_whmcs')->count();
 $login = function (string $role) use ($creds): Ui {
     $u = new Ui();
     $r = $u->login($creds[$role]['user'], $creds[$role]['pass']);
@@ -38,10 +38,10 @@ Fx::resetModuleData();
 $svc = Fx::service(Sc::$clientId);
 $inv = Sc::invoice('500.00');
 Capsule::table('tblinvoiceitems')->where('invoiceid', $inv)->update(['type' => 'Hosting', 'relid' => $svc]);
-$before = Capsule::table('tbladdonmodules')->where('module', 'md_billing_suite')->whereIn('setting', ['allow_insecure_http', 'enable_hosting_protection', 'access'])->pluck('value', 'setting')->all();
+$before = Capsule::table('tbladdonmodules')->where('module', 'mdbillingsuite_whmcs')->whereIn('setting', ['allow_insecure_http', 'enable_hosting_protection', 'access'])->pluck('value', 'setting')->all();
 $setAddon = function (string $name, string $value) {
-    $q = Capsule::table('tbladdonmodules')->where('module', 'md_billing_suite')->where('setting', $name);
-    $q->exists() ? $q->update(['value' => $value]) : Capsule::table('tbladdonmodules')->insert(['module' => 'md_billing_suite', 'setting' => $name, 'value' => $value]);
+    $q = Capsule::table('tbladdonmodules')->where('module', 'mdbillingsuite_whmcs')->where('setting', $name);
+    $q->exists() ? $q->update(['value' => $value]) : Capsule::table('tbladdonmodules')->insert(['module' => 'mdbillingsuite_whmcs', 'setting' => $name, 'value' => $value]);
 };
 $setAddon('allow_insecure_http', 'on');           // local WHMCS SystemURL is http://
 $setAddon('enable_hosting_protection', 'on');
@@ -103,10 +103,10 @@ t('addon configuration saved through the real Setup > Addon Modules form (Config
     $page = $full->get('/admin/configaddonmods.php');
     $tok = Ui::token($page['body']);
     $r = $full->post('/admin/configaddonmods.php', ['token' => $tok, 'action' => 'save',
-        'fields' => ['md_billing_suite' => ['enable_hosting_protection' => 'on', 'extra_templates' => '', 'age_days' => '45', 'expiry_days' => '30', 'allow_test_keys' => '', 'apply_test_payments' => '', 'ip_source' => 'remote_addr', 'allow_insecure_http' => 'on']],
-        'access' => ['md_billing_suite' => [(string) $GLOBALS['creds']['full']['role'] => '1', (string) $GLOBALS['creds']['limited']['role'] => '1']]]);
-    eq('on', Capsule::table('tbladdonmodules')->where('module', 'md_billing_suite')->where('setting', 'enable_hosting_protection')->value('value'));
-    $acc = explode(',', (string) Capsule::table('tbladdonmodules')->where('module', 'md_billing_suite')->where('setting', 'access')->value('value'));
+        'fields' => ['mdbillingsuite_whmcs' => ['enable_hosting_protection' => 'on', 'extra_templates' => '', 'age_days' => '45', 'expiry_days' => '30', 'allow_test_keys' => '', 'apply_test_payments' => '', 'ip_source' => 'remote_addr', 'allow_insecure_http' => 'on']],
+        'access' => ['mdbillingsuite_whmcs' => [(string) $GLOBALS['creds']['full']['role'] => '1', (string) $GLOBALS['creds']['limited']['role'] => '1']]]);
+    eq('on', Capsule::table('tbladdonmodules')->where('module', 'mdbillingsuite_whmcs')->where('setting', 'enable_hosting_protection')->value('value'));
+    $acc = explode(',', (string) Capsule::table('tbladdonmodules')->where('module', 'mdbillingsuite_whmcs')->where('setting', 'access')->value('value'));
     ok(in_array((string) $GLOBALS['creds']['full']['role'], $acc, true) && !in_array((string) $GLOBALS['creds']['noaccess']['role'], $acc, true), 'access list saved: ' . implode(',', $acc));
 });
 
@@ -115,7 +115,7 @@ t('the admin invoice page (routed WHMCS 8.13 page) carries ONE MD Billing Suite 
     $r = $full->get('/admin/index.php?rp=/admin/billing/invoice/' . $inv);
     ok(substr_count($r['body'], 'mdbs-invoice-panel') === 1, 'one panel');
     ok(strpos($r['body'], 'Reminders') !== false, 'reminder status');
-    ok(preg_match('#value="(http://[^"]*/modules/addons/md_billing_suite/pay\.php\?token=[A-Za-z0-9_-]{43})"#', $r['body'], $m) === 1, 'payment URL shown');
+    ok(preg_match('#value="(http://[^"]*/modules/addons/mdbillingsuite_whmcs/pay\.php\?token=[A-Za-z0-9_-]{43})"#', $r['body'], $m) === 1, 'payment URL shown');
     $payUrl = html_entity_decode($m[1]);
     ok(strpos($r['body'], 'Copy') !== false && strpos($r['body'], 'https://wa.me/?text=') !== false, 'copy + WhatsApp');
     ok(strpos($r['body'], 'md_qp_') === false && strpos($r['body'], 'token_secret') === false, 'no secrets');
@@ -196,7 +196,7 @@ t('deactivation with an outstanding obligation: what does WHMCS do with status=e
         'status' => 'created', 'active' => 1, 'reference_id' => 'mdbs_ui_' . bin2hex(random_bytes(4)), 'created_at' => date('Y-m-d H:i:s')]);
     $page = $full->get('/admin/configaddonmods.php');
     $tok = Ui::token($page['body']);
-    $r = $full->get('/admin/configaddonmods.php?action=deactivate&module=md_billing_suite&token=' . $tok);
+    $r = $full->get('/admin/configaddonmods.php?action=deactivate&module=mdbillingsuite_whmcs&token=' . $tok);
     $GLOBALS['wh_honours_refusal'] = $rows() > 0;
     echo '       WHMCS honoured the refusal (addon still active): ', $GLOBALS['wh_honours_refusal'] ? 'YES' : 'NO', "\n";
     echo '       message shown: ', substr(trim(preg_replace('/\s+/', ' ', strip_tags($r['body']))), 0, 0), "\n";
@@ -206,7 +206,7 @@ t('if WHMCS does NOT honour a refusal, the pre-flight on the Settings page still
     if ($rows() === 0) {
         // re-activate through the real UI so the rest of the suite can continue
         $tok = Ui::token($full->get('/admin/configaddonmods.php')['body']);
-        $full->get('/admin/configaddonmods.php?action=activate&module=md_billing_suite&token=' . $tok);
+        $full->get('/admin/configaddonmods.php?action=activate&module=mdbillingsuite_whmcs&token=' . $tok);
         ok($rows() > 0, 'reactivated through the real screen');
     }
     $r = $full->get($ADDON . '&feature=settings');
@@ -217,20 +217,20 @@ t('after the obligation is resolved the real Deactivate succeeds; Activate bring
     $fp = fn() => hash('sha256', (string) Capsule::table('mod_md_quickpay_kv')->where('k', 'token_secret')->value('v') . '|' . (string) Capsule::table('mod_md_quickpay_kv')->where('k', 'webhook_secret')->value('v'));
     $secretsBefore = $fp();
     $tok = Ui::token($full->get('/admin/configaddonmods.php')['body']);
-    $full->get('/admin/configaddonmods.php?action=deactivate&module=md_billing_suite&token=' . $tok);
+    $full->get('/admin/configaddonmods.php?action=deactivate&module=mdbillingsuite_whmcs&token=' . $tok);
     eq(0, $rows(), 'deactivated through the real screen');
     foreach (['mod_md_quickpay_links', 'mod_md_quickpay_kv', 'mod_md_pause_reminders', 'mod_md_bsuite_kv'] as $t) {
         ok(Capsule::schema()->hasTable($t), "$t preserved");
     }
     $tok = Ui::token($full->get('/admin/configaddonmods.php')['body']);
-    $full->get('/admin/configaddonmods.php?action=activate&module=md_billing_suite&token=' . $tok);
+    $full->get('/admin/configaddonmods.php?action=activate&module=mdbillingsuite_whmcs&token=' . $tok);
     ok($rows() > 0, 'activated through the real screen');
     eq($secretsBefore, $fp(), 'signing/webhook secrets unchanged');
 });
 
 // ---- cleanup --------------------------------------------------------------------------------
 foreach (['allow_insecure_http', 'enable_hosting_protection'] as $k) {
-    isset($before[$k]) ? $setAddon($k, $before[$k]) : Capsule::table('tbladdonmodules')->where('module', 'md_billing_suite')->where('setting', $k)->delete();
+    isset($before[$k]) ? $setAddon($k, $before[$k]) : Capsule::table('tbladdonmodules')->where('module', 'mdbillingsuite_whmcs')->where('setting', $k)->delete();
 }
 Kv::set('state:pause_reminders', 'disabled');
 Kv::set('state:quick_pay', 'disabled');

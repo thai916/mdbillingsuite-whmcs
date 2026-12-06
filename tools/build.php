@@ -2,7 +2,7 @@
 /**
  * Reproducible package build for MD Billing Suite.
  *
- *   php tools/build.php                     builds dist/md_billing_suite-<version>-development-preview.zip (+ .sha256)
+ *   php tools/build.php                     builds dist/mdbillingsuite_whmcs-<version>-development-preview.zip (+ .sha256)
  *   php tools/build.php --verify            builds twice and fails unless both archives are byte-identical
  *   php tools/build.php --update-manifest   rewrites tools/manifest.txt from the tree (developer action; review the diff)
  *
@@ -11,7 +11,7 @@
  */
 
 $root = dirname(__DIR__);
-$src = $root . '/modules/addons/md_billing_suite';
+$src = $root . '/modules/addons/mdbillingsuite_whmcs';
 $dist = $root . '/dist';
 $manifestFile = __DIR__ . '/manifest.txt';
 const FIXED_MTIME = 1767225600; // 2026-01-01T00:00:00Z: the archive must not depend on build time
@@ -160,7 +160,7 @@ function build(string $src, array $files, string $target): void
         fail('cannot create ' . $target);
     }
     foreach ($files as $rel) {
-        $name = 'modules/addons/md_billing_suite/' . $rel;
+        $name = 'modules/addons/mdbillingsuite_whmcs/' . $rel;
         $zip->addFromString($name, (string) file_get_contents("$src/$rel"));
         $zip->setMtimeName($name, FIXED_MTIME);
         $zip->setCompressionName($name, ZipArchive::CM_DEFLATE, 9);
@@ -172,7 +172,7 @@ function build(string $src, array $files, string $target): void
     }
 }
 
-$target = "$dist/md_billing_suite-$version-development-preview.zip";
+$target = "$dist/mdbillingsuite_whmcs-$version-development-preview.zip";
 build($src, $files, $target);
 $hash = hash_file('sha256', $target);
 
@@ -197,7 +197,7 @@ for ($i = 0; $i < $z->numFiles; $i++) {
 }
 $z->close();
 foreach ($names as $n) {
-    if (strpos($n, 'modules/addons/md_billing_suite/') !== 0 || preg_match('#(^|/)(tests?|fixtures?|mocks?|tools|dist)/#i', $n) || strpos($n, '..') !== false) {
+    if (strpos($n, 'modules/addons/mdbillingsuite_whmcs/') !== 0 || preg_match('#(^|/)(tests?|fixtures?|mocks?|tools|dist)/#i', $n) || strpos($n, '..') !== false) {
         fail("unexpected entry in archive: $n");
     }
 }

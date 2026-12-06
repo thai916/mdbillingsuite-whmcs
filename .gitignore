@@ -2,3 +2,9 @@ dist/
 *.log
 .DS_Store
 Thumbs.db
+docs/internal/
+docs/logs/raw/
+*.sql
+*.bak
+.env
+*.sha256.tmp

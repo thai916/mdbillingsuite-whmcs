@@ -1,6 +1,6 @@
 # Replaces the entry points of a standalone legacy addon with retirement stubs (idempotent).
 # Run ONLY after the legacy addon has been deactivated and a backup exists. Rollback: tools\restore-legacy.ps1.
-param([Parameter(Mandatory)][ValidateSet('md_quickpay','pause_reminders')][string]$Module, [string]$Whmcs = 'D:\Laragon\www\whmcs8', [Parameter(Mandatory)][string]$BackupDir)
+param([Parameter(Mandatory)][ValidateSet('md_quickpay','pause_reminders','md_billing_suite')][string]$Module, [string]$Whmcs = 'D:\Laragon\www\whmcs8', [Parameter(Mandatory)][string]$BackupDir)
 $dst = Join-Path $Whmcs "modules\addons\$Module"
 if (-not (Test-Path $dst)) { Write-Host "Nothing to retire: $dst does not exist"; exit 0 }
 $bk = Join-Path $BackupDir "files_$Module"

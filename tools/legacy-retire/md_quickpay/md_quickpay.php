@@ -1,8 +1,8 @@
 <?php
 /**
- * MD Quick Pay - RETIRED (MDBS_RETIRED). Replaced by MD Billing Suite, which owns this feature's data.
+ * MD Quick Pay - RETIRED (MDBS_RETIRED). Replaced by MD Billing Suite for WHMCS, which owns this feature's data.
  * This stub exists so a leftover or re-uploaded copy of the standalone addon cannot process
- * payments, reminders or hosting protection a second time. See MD Billing Suite docs/MIGRATION.md.
+ * payments, reminders or hosting protection a second time. See MD Billing Suite for WHMCS docs/MIGRATION.md.
  *
  * Copyright (C) 2026 Yak Brains
  * SPDX-License-Identifier: AGPL-3.0-only
@@ -15,8 +15,8 @@ if (!defined('WHMCS')) {
 function md_quickpay_config()
 {
     return array(
-        'name' => 'MD Quick Pay (retired - use MD Billing Suite)',
-        'description' => 'Retired. Its data and features are now managed by MD Billing Suite. This entry only exists so it can be deactivated.',
+        'name' => 'MD Quick Pay (retired - use MD Billing Suite for WHMCS)',
+        'description' => 'Retired. Its data and features are now managed by MD Billing Suite for WHMCS. This entry only exists so it can be deactivated.',
         'version' => '0.1-retired',
         'author' => 'Yak Brains',
         'language' => 'english',
@@ -26,15 +26,15 @@ function md_quickpay_config()
 
 function md_quickpay_activate()
 {
-    return array('status' => 'error', 'description' => 'MD Quick Pay has been retired and cannot be activated again. Use MD Billing Suite (it owns the same data).');
+    return array('status' => 'error', 'description' => 'MD Quick Pay has been retired and cannot be activated again. Use MD Billing Suite for WHMCS (it owns the same data).');
 }
 
 function md_quickpay_deactivate()
 {
-    return array('status' => 'success', 'description' => 'Retired addon deactivated. Data is preserved and managed by MD Billing Suite.');
+    return array('status' => 'success', 'description' => 'Retired addon deactivated. Data is preserved and managed by MD Billing Suite for WHMCS.');
 }
 
 function md_quickpay_output($vars)
 {
-    echo '<div class="alert alert-warning">MD Quick Pay has been retired. Use <a href="addonmodules.php?module=md_billing_suite">MD Billing Suite</a>.</div>';
+    echo '<div class="alert alert-warning">MD Quick Pay has been retired. Use <a href="addonmodules.php?module=mdbillingsuite_whmcs">MD Billing Suite for WHMCS</a>.</div>';
 }

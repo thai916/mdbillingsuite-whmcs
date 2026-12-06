@@ -10,8 +10,8 @@ use MdBillingSuite\QuickPay\Urls;
 use WHMCS\Database\Capsule;
 
 $addon = new \WHMCS\Module\Addon();
-$addon->load('md_billing_suite');
-$rows = fn() => Capsule::table('tbladdonmodules')->where('module', 'md_billing_suite')->count();
+$addon->load('mdbillingsuite_whmcs');
+$rows = fn() => Capsule::table('tbladdonmodules')->where('module', 'mdbillingsuite_whmcs')->count();
 
 // WHMCS's admin controller (needs a login, not driven here) is emulated by Fixtures::activateAddon() /
 // deactivateAddon(): module function + WHMCS persistence + the cached addon/hook lists. Addon::deactivate()
@@ -32,7 +32,7 @@ t('activate() succeeds and WHMCS persists the activation', function () use ($doA
     $res = $doActivate();
     eq('success', $res['status'], json_encode($res));
     ok($rows() >= 1, 'WHMCS stored addon rows');
-    ok($addon->isModuleEnabled('md_billing_suite'));
+    ok($addon->isModuleEnabled('mdbillingsuite_whmcs'));
 });
 t('all five tables exist and are InnoDB utf8mb4', function () {
     $names = [];
@@ -93,7 +93,7 @@ t('the WHMCS encryption hash is never used as the signing key (token differs fro
     ok($viaHash !== MdBillingSuite\QuickPay\Security::deriveToken($secret, 1, 1, 'x'));
 });
 t('settings default safely when never saved', function () {
-    Capsule::table('tbladdonmodules')->where('module', 'md_billing_suite')->whereNotIn('setting', ['version', 'access'])->delete();
+    Capsule::table('tbladdonmodules')->where('module', 'mdbillingsuite_whmcs')->whereNotIn('setting', ['version', 'access'])->delete();
     Settings::flush();
     // suite: the on/off switch is the feature state (kept in mod_md_bsuite_kv, deliberately surviving deactivation); with no state row it defaults to disabled
     Capsule::table('mod_md_bsuite_kv')->where('k', 'state:quick_pay')->delete();
@@ -111,7 +111,7 @@ t('expiry setting is clamped to 1..60 days', function () {
     }
 });
 t('config exposes exactly the minimal admin settings', function () {
-    $c = md_billing_suite_config();
+    $c = mdbillingsuite_whmcs_config();
     eq(['enable_hosting_protection', 'extra_templates', 'age_days', 'expiry_days', 'allow_test_keys', 'apply_test_payments', 'ip_source', 'allow_insecure_http'], array_keys($c['fields'])); // suite: feature on/off lives in the Settings page (Kv), not in an addon field
     eq('0.1.0', $c['version']);
     eq('Yak Brains', $c['author']);
@@ -125,8 +125,8 @@ $secretBefore = Secrets::get('token_secret');
 $webhookBefore = Secrets::get('webhook_secret');
 t('token resolves while active', fn() => ok(TokenService::resolve($tokenBefore) !== null));
 t('upgrade() is idempotent and keeps both secrets', function () use ($secretBefore, $webhookBefore) {
-    md_billing_suite_upgrade(['version' => '0.1.0']);
-    md_billing_suite_upgrade(['version' => '0.1.0']);
+    mdbillingsuite_whmcs_upgrade(['version' => '0.1.0']);
+    mdbillingsuite_whmcs_upgrade(['version' => '0.1.0']);
     Secrets::flush();
     eq($secretBefore, Secrets::get('token_secret'));
     eq($webhookBefore, Secrets::get('webhook_secret'));
@@ -170,7 +170,7 @@ $clear = function () {
 foreach (['created' => 'live link', 'uncertain' => 'uncertain create', 'cancel_pending' => 'pending cancellation', 'creating' => 'create in progress', 'partially_paid' => 'partially paid link'] as $status => $label) {
     t("deactivation is refused with a $label", function () use ($status, $mkLink, $clear) {
         $mkLink($status);
-        $res = md_billing_suite_deactivate();
+        $res = mdbillingsuite_whmcs_deactivate();
         $clear();
         eq('error', $res['status']);
         ok(strpos($res['description'], 'SAFE-SHUTDOWN') !== false, 'points to the procedure');
@@ -178,19 +178,19 @@ foreach (['created' => 'live link', 'uncertain' => 'uncertain create', 'cancel_p
 }
 t('deactivation is refused while a closed create may still be an orphan', function () use ($mkLink, $clear) {
     $mkLink('failed', 'orphan_watch', null);
-    $res = md_billing_suite_deactivate();
+    $res = mdbillingsuite_whmcs_deactivate();
     $clear();
     eq('error', $res['status']);
 });
 t('deactivation is refused with a payment mid-processing', function () use ($mkPay, $clear) {
     $mkPay('processing');
-    $res = md_billing_suite_deactivate();
+    $res = mdbillingsuite_whmcs_deactivate();
     $clear();
     eq('error', $res['status']);
 });
 t('deactivation is refused with an unreviewed captured payment', function () use ($mkPay, $clear) {
     $mkPay('needs_review');
-    $res = md_billing_suite_deactivate();
+    $res = mdbillingsuite_whmcs_deactivate();
     $clear();
     eq('error', $res['status']);
 });
@@ -201,7 +201,7 @@ t('terminal links and resolved/applied payments do not block deactivation', func
     foreach (['applied', 'applied_externally', 'resolved', 'test_recorded'] as $s) {
         $mkPay($s);
     }
-    $res = md_billing_suite_deactivate();
+    $res = mdbillingsuite_whmcs_deactivate();
     $clear();
     eq('success', $res['status'], json_encode($res));
 });
@@ -211,14 +211,14 @@ t('a refused deactivation leaves the addon fully active (emulated admin flow hon
     $res = $doDeactivate();
     eq('error', $res['status']);
     eq($before, $rows(), 'settings rows untouched');
-    eq('md_billing_suite', \WHMCS\Config\Setting::getValue('AddonModulesHooks'), 'hooks still registered');
+    eq('mdbillingsuite_whmcs', \WHMCS\Config\Setting::getValue('AddonModulesHooks'), 'hooks still registered');
     $clear();
     echo "       note: WHMCS's real admin controller was not driven (needs a login); that it honours status=error is a pre-production check\n";
 });
 
 // leave the addon activated with safe defaults
 $doActivate();
-Capsule::table('tbladdonmodules')->where('module', 'md_billing_suite')->whereNotIn('setting', ['version', 'access'])->delete();
+Capsule::table('tbladdonmodules')->where('module', 'mdbillingsuite_whmcs')->whereNotIn('setting', ['version', 'access'])->delete();
 Settings::flush();
 Fixtures::purgeTestClients();
 Fixtures::purgeInrIfWeCreatedIt();

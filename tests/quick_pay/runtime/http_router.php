@@ -7,7 +7,7 @@
  */
 
 $path = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH);
-if (!preg_match('#^/modules/addons/md_billing_suite/(pay|webhook)\.php$#', $path, $m)) {
+if (!preg_match('#^/modules/addons/mdbillingsuite_whmcs/(pay|webhook)\.php$#', $path, $m)) {
     return false;
 }
 $root = getenv('MDQP_WHMCS_ROOT') ?: 'D:/Laragon/www/whmcs8';
@@ -16,7 +16,7 @@ define('MDBS_TESTING', true);
 $lvl = ob_get_level();
 ob_start(); // WHMCS boot noise (deprecations under E_ALL) must not leak into the response
 require_once $root . '/init.php';
-require_once $root . '/modules/addons/md_billing_suite/core/bootstrap.php';
+require_once $root . '/modules/addons/mdbillingsuite_whmcs/core/bootstrap.php';
 MdBillingSuite\Core\Features::load('quick_pay');
 require_once __DIR__ . '/doubles.php';
 while (ob_get_level() > $lvl) {
@@ -33,5 +33,5 @@ $rzp->unreachable = (int) ($cfg['unreachable'] ?? 0);
 MdBillingSuite\QuickPay\Services::override('gatewayConfig', $gw);
 MdBillingSuite\QuickPay\Services::override('transport', $rzp);
 
-require $root . '/modules/addons/md_billing_suite/' . $m[1] . '.php';
+require $root . '/modules/addons/mdbillingsuite_whmcs/' . $m[1] . '.php';
 return true;

@@ -12,7 +12,7 @@ require_once MDBS_WHMCS_ROOT . '/init.php';
 require_once MDBS_WHMCS_ROOT . '/includes/gatewayfunctions.php';
 require_once MDBS_WHMCS_ROOT . '/includes/invoicefunctions.php';
 ob_end_clean();
-require_once MDBS_WHMCS_ROOT . '/modules/addons/md_billing_suite/core/bootstrap.php';
+require_once MDBS_WHMCS_ROOT . '/modules/addons/mdbillingsuite_whmcs/core/bootstrap.php';
 MdBillingSuite\Core\Features::load('pause_reminders');
 MdBillingSuite\Core\Features::load('quick_pay');
 require_once dirname(__DIR__, 2) . '/quick_pay/unit/harness.php';

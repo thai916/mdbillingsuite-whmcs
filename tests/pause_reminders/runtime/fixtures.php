@@ -176,11 +176,11 @@ PHP
 
     public static function setHostingProtection(bool $on): void
     {
-        $q = Capsule::table('tbladdonmodules')->where('module', 'md_billing_suite')->where('setting', 'enable_hosting_protection');
+        $q = Capsule::table('tbladdonmodules')->where('module', 'mdbillingsuite_whmcs')->where('setting', 'enable_hosting_protection');
         if ($q->exists()) {
             $q->update(['value' => $on ? 'on' : '']);
         } else {
-            Capsule::table('tbladdonmodules')->insert(['module' => 'md_billing_suite', 'setting' => 'enable_hosting_protection', 'value' => $on ? 'on' : '']);
+            Capsule::table('tbladdonmodules')->insert(['module' => 'mdbillingsuite_whmcs', 'setting' => 'enable_hosting_protection', 'value' => $on ? 'on' : '']);
         }
     }
 

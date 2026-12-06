@@ -11,7 +11,7 @@ chdir(MDQP_WHMCS_ROOT);
 require_once MDQP_WHMCS_ROOT . '/init.php';
 require_once MDQP_WHMCS_ROOT . '/includes/gatewayfunctions.php';
 require_once MDQP_WHMCS_ROOT . '/includes/invoicefunctions.php';
-require_once MDQP_WHMCS_ROOT . '/modules/addons/md_billing_suite/core/bootstrap.php';
+require_once MDQP_WHMCS_ROOT . '/modules/addons/mdbillingsuite_whmcs/core/bootstrap.php';
 MdBillingSuite\Core\Features::load('quick_pay');
 MdBillingSuite\Core\Features::load('pause_reminders');
 require_once __DIR__ . '/../unit/harness.php';

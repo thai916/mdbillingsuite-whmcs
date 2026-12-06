@@ -26,7 +26,7 @@ function teardown(): void
     Capsule::table('tbladmins')->where('username', 'like', 'mdbsui_%')->delete();
     Capsule::table('tbladminroles')->whereIn('id', $roles ?: [0])->delete();
     Capsule::table('tbladminlog')->where('adminusername', 'like', 'mdbsui_%')->delete();
-    Capsule::table('tbladdonmodules')->where('module', 'md_billing_suite')->where('setting', 'access')->delete();
+    Capsule::table('tbladdonmodules')->where('module', 'mdbillingsuite_whmcs')->where('setting', 'access')->delete();
     echo 'removed roles=', count($roles), ' admins=', count($admins), "\n";
 }
 if ($mode === 'teardown') {

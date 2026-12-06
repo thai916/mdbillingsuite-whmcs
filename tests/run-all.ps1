@@ -26,7 +26,7 @@ function Add-Row($tier, $name, $php, $out) {
 # 1. syntax
 foreach ($p in @(@('8.1.10', $php81), @('8.4.28', $php84))) {
     $bad = 0; $n = 0
-    Get-ChildItem (Join-Path $root 'modules\addons\md_billing_suite'), (Join-Path $root 'tests'), (Join-Path $root 'tools') -Recurse -Filter *.php | ForEach-Object { $n++; $o = & $p[1] -l $_.FullName 2>&1; if ($LASTEXITCODE -ne 0) { $bad++; Write-Host $o } }
+    Get-ChildItem (Join-Path $root 'modules\addons\mdbillingsuite_whmcs'), (Join-Path $root 'tests'), (Join-Path $root 'tools') -Recurse -Filter *.php | ForEach-Object { $n++; $o = & $p[1] -l $_.FullName 2>&1; if ($LASTEXITCODE -ne 0) { $bad++; Write-Host $o } }
     [void]$rows.Add([pscustomobject]@{ Tier = 'syntax'; Suite = "php -l ($n files)"; PHP = $p[0]; Result = "errors: $bad" })
 }
 # 2. static scan
@@ -38,14 +38,14 @@ foreach ($p in @(@('8.1.10', $php81), @('8.4.28', $php84))) {
 }
 # 4. WHMCS runtime (real WHMCS 8.13.1 + MySQL; mocked Razorpay where payments are involved)
 if ($FromZip) {
-    $zip = Get-ChildItem (Join-Path $root 'dist') -Filter 'md_billing_suite-*-development-preview.zip' | Sort-Object LastWriteTime | Select-Object -Last 1
+    $zip = Get-ChildItem (Join-Path $root 'dist') -Filter 'mdbillingsuite_whmcs-*-development-preview.zip' | Sort-Object LastWriteTime | Select-Object -Last 1
     if (-not $zip) { throw 'no ZIP in dist/ - run tools/build.php first' }
     $tmp = Join-Path $env:TEMP 'mdbs_zip_install'
     if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }
     New-Item -ItemType Directory $tmp | Out-Null
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     [IO.Compression.ZipFile]::ExtractToDirectory($zip.FullName, $tmp)
-    robocopy (Join-Path $tmp 'modules\addons\md_billing_suite') 'D:\Laragon\www\whmcs8\modules\addons\md_billing_suite' /MIR /NFL /NDL /NJH /NJS /NP | Out-Null
+    robocopy (Join-Path $tmp 'modules\addons\mdbillingsuite_whmcs') 'D:\Laragon\www\whmcs8\modules\addons\mdbillingsuite_whmcs' /MIR /NFL /NDL /NJH /NJS /NP | Out-Null
     $tier = 'ZIP-install (same suites, installed from the ZIP)'
 } else {
     & powershell -NoProfile -File (Join-Path $root 'tools\deploy-local.ps1') | Out-Null

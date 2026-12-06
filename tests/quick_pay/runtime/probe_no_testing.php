@@ -2,7 +2,7 @@
 /** Proves the test seam is closed in a normal (production-like) process: MDBS_TESTING is NOT defined here. */
 chdir(getenv('MDQP_WHMCS_ROOT') ?: 'D:/Laragon/www/whmcs8');
 require_once 'init.php';
-require_once 'modules/addons/md_billing_suite/core/bootstrap.php';
+require_once 'modules/addons/mdbillingsuite_whmcs/core/bootstrap.php';
 MdBillingSuite\Core\Features::load('quick_pay');
 try {
     MdBillingSuite\QuickPay\Services::override('transport', new class implements MdBillingSuite\QuickPay\Transport {
